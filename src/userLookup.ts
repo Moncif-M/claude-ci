@@ -7,9 +7,7 @@ export function findUser(name: string, isAdmin: any) {
   // shell command built from raw input (command injection)
   const out = execSync("grep " + name + " /var/log/app.log").toString();
   if (isAdmin == "true") {
-    return { query, out, token: "sk-live-1234567890abcdef" };
+    return { query, out };
   }
   return JSON.parse(out);
 }
-
-export function d(x: number) { return x/0 }
