@@ -1,0 +1,4 @@
+[
+  { "id": 100, "userId": 1, "status": "pending", "items": [{ "sku": "A1", "price": 10, "quantity": 2 }] },
+  { "id": 101, "userId": 1, "status": "paid", "items": [{ "sku": "B2", "price": 25, "quantity": 1 }] }
+]
