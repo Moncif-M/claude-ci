@@ -37,6 +37,7 @@ jobs:
         with:
           fetch-depth: 0
       - uses: anthropics/claude-code-action@v1
+        id: review
         with:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -44,3 +45,20 @@ jobs:
             in .claude/CLAUDE.md. Label each finding Critical, Major or Minor.
             Check that new code has *.test.ts / *.integration.test.ts tests that use
             factories from test/factories/ and cover failure paths.
+          claude_args: |
+            --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"type":"string","enum":["Critical","Major","Minor"]},"message":{"type":"string"}},"required":["file","line","severity","message"]}}},"required":["findings"]}'
+
+      - name: Show structured findings
+        if: always() && steps.review.outputs.structured_output != ''
+        env:
+          FINDINGS: ${{ steps.review.outputs.structured_output }}
+        run: |
+          echo "$FINDINGS" | jq .
+          {
+            echo "### Claude review findings"
+            echo "| Severity | File | Line | Message |"
+            echo "|---|---|---|---|"
+            echo "$FINDINGS" | jq -r '.findings[] | "| \(.severity) | \(.file) | \(.line) | \(.message) |"'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # fail the check on Critical findings
+          test "$(echo "$FINDINGS" | jq '[.findings[] | select(.severity=="Critical")] | length')" -eq 0
